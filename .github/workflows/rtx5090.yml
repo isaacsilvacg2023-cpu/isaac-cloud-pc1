@@ -1,0 +1,46 @@
+
+name: ISAAC CLOUD PC - RTX 5090
+
+on:
+  workflow_dispatch:
+
+jobs:
+  hardware:
+    runs-on: [self-hosted, Windows, X64, rtx5090]
+
+    steps:
+      - name: Verificar Windows e CPU
+        shell: pwsh
+        run: |
+          Get-CimInstance Win32_OperatingSystem |
+            Select-Object Caption, Version
+
+          Get-CimInstance Win32_Processor |
+            Select-Object Name, NumberOfCores, NumberOfLogicalProcessors
+
+      - name: Verificar RAM
+        shell: pwsh
+        run: |
+          $ram = Get-CimInstance Win32_ComputerSystem
+          $gb = [math]::Round($ram.TotalPhysicalMemory / 1GB, 2)
+          Write-Host "RAM: $gb GB"
+
+      - name: Verificar RTX 5090
+        shell: pwsh
+        run: |
+          $gpu = nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "GPU NVIDIA nao encontrada."
+          }
+
+          Write-Host "GPU encontrada:"
+          Write-Host $gpu
+
+          if ($gpu -notmatch "RTX 5090") {
+            throw "A GPU nao e uma RTX 5090."
+          }
+
+          if ($gpu -notmatch "3[0-9]{4} MiB") {
+            throw "A memoria da GPU nao corresponde a 32 GB."
+          }
