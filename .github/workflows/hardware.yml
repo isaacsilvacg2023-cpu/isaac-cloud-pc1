@@ -1,0 +1,35 @@
+
+name: ISAAC CLOUD PC
+
+on:
+  workflow_dispatch:
+
+jobs:
+  hardware:
+    runs-on: windows-latest
+
+    steps:
+      - name: Verificar hardware
+        shell: pwsh
+        run: |
+          Write-Host "===== ISAAC CLOUD PC ====="
+
+          Write-Host "`n===== PROCESSADOR ====="
+          Get-CimInstance Win32_Processor |
+            Select-Object Name, NumberOfCores, NumberOfLogicalProcessors
+
+          Write-Host "`n===== MEMORIA RAM ====="
+          $ram = Get-CimInstance Win32_ComputerSystem
+          Write-Host "$([math]::Round($ram.TotalPhysicalMemory / 1GB, 2)) GB"
+
+          Write-Host "`n===== PLACA DE VIDEO ====="
+          Get-CimInstance Win32_VideoController |
+            Select-Object Name, DriverVersion
+
+          Write-Host "`n===== DISCO ====="
+          Get-PSDrive C |
+            Select-Object Name, Used, Free
+
+          Write-Host "`n===== WINDOWS ====="
+          Get-CimInstance Win32_OperatingSystem |
+            Select-Object Caption, Version, OSArchitecture
